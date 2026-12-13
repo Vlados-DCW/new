@@ -49,7 +49,7 @@ export function renderTemplate(
   const pay =
     data.payment_method === "card"
       ? "Оплата на картку: реквізити ми надішлемо у Viber після підтвердження."
-      : "Оплата при отриманні (накладений платіж) у відділенні Нової пошти."
+      : "Оплата при отриманні (накладений платіж) на Новій пошті."
   const lines = (data.items || [])
     .map((it) => `- ${it.title} — ${it.quantity} шт, ${it.unit_price * it.quantity} ₴`)
     .join("\n")

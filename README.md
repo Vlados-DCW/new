@@ -31,6 +31,15 @@ node server.mjs 8000                               # http://localhost:8000
 
 У `apps/web/config.js` вкажіть адресу бекенду і publishable key (адмінка → Settings → Publishable API Keys).
 
+## Нова пошта: довідник міст, відділень і поштоматів
+
+`apps/backend/data/np-directory.json.gz` — усі міста, відділення, пункти видачі й поштомати, де можна отримати посилку (з публічного API НП, ключ не потрібен). Пошук на оформленні замовлення працює по цьому файлу. Сервер оновлює його щоночі (job `np-directory-refresh`), вручну:
+
+```bash
+cd apps/backend
+npx medusa exec ./src/scripts/np-import.ts
+```
+
 ## Нова пошта: коди відправника
 
 ```bash

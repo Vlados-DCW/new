@@ -534,6 +534,10 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;
 .suggest button{display:block;width:100%;text-align:left;padding:10px 13px;border:none;background:none;font:inherit;font-size:.86rem;cursor:pointer;border-bottom:1px solid var(--paper)}
 .suggest button:hover,.suggest button:focus{background:var(--paper)}
 .suggest small{display:block;color:#6b7b6e;font-size:.74rem}
+.co-kind{display:flex;gap:8px;margin-bottom:14px}
+.co-kind button{flex:1;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:.86rem;font-weight:600;color:#4b5d4e;cursor:pointer}
+.co-kind button[aria-pressed=true]{border-color:var(--lime-deep);background:var(--paper);color:var(--lime-deep)}
+.suggest .num{display:inline-block;min-width:3.2em;font-weight:700;color:var(--lime-deep)}
 .pay-opt{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;margin-bottom:10px}
 .pay-opt input{margin-top:3px;width:18px;height:18px;accent-color:var(--lime-deep);flex:none}
 .pay-opt b{display:block;font-size:.9rem}
@@ -978,16 +982,20 @@ footer ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;
             <input id="coCity" autocomplete="off" placeholder="Почніть вводити назву" required>
             <div class="suggest" id="coCitySuggest" hidden></div>
           </div>
+          <div class="co-kind" id="coKind" role="radiogroup" aria-label="Куди доставити">
+            <button type="button" data-kind="branch" aria-pressed="true">Відділення</button>
+            <button type="button" data-kind="postomat" aria-pressed="false">Поштомат</button>
+          </div>
           <div class="co-field">
-            <label for="coWarehouse">Відділення або поштомат</label>
-            <input id="coWarehouse" autocomplete="off" placeholder="Номер або адреса" required>
+            <label for="coWarehouse" id="coWarehouseLabel">Відділення</label>
+            <input id="coWarehouse" autocomplete="off" placeholder="Номер відділення або вулиця" required>
             <div class="suggest" id="coWarehouseSuggest" hidden></div>
           </div>
           <p class="co-hint">Доставку оплачує отримувач за тарифами Нової пошти.</p>
         </div>
         <div class="co-card">
           <h3>Оплата</h3>
-          <label class="pay-opt"><input type="radio" name="payment" value="cod" checked><div><b>Накладений платіж</b><span>Оплата при отриманні у відділенні Нової пошти</span></div></label>
+          <label class="pay-opt"><input type="radio" name="payment" value="cod" checked><div><b>Накладений платіж</b><span>Оплата при отриманні посилки на Новій пошті</span></div></label>
           <label class="pay-opt"><input type="radio" name="payment" value="card"><div><b>Оплата на картку</b><span>Реквізити надішлемо у Viber після підтвердження</span></div></label>
           <div class="co-field" style="margin-top:14px;margin-bottom:0"><label for="coComment">Коментар (необов'язково)</label><textarea id="coComment" maxlength="500"></textarea></div>
         </div>

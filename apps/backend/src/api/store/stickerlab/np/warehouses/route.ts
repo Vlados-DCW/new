@@ -1,9 +1,16 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
-import { isNovaPoshtaConfigured, searchWarehouses } from "../../../../../lib/nova-poshta"
+import {
+  isDirectoryAvailable,
+  searchWarehouses,
+  type WarehouseKind,
+} from "../../../../../lib/np-directory"
 
-/** Warehouse and parcel locker search inside a city. */
+/**
+ * Branch or parcel locker search inside a city: `kind` is "branch" or
+ * "postomat"; `q` is a number or part of the address.
+ */
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
-  if (!isNovaPoshtaConfigured()) {
+  if (!isDirectoryAvailable()) {
     res.json({ configured: false, warehouses: [] })
     return
   }
@@ -12,6 +19,9 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     res.json({ configured: true, warehouses: [] })
     return
   }
+  const kind = req.query.kind === "postomat" || req.query.kind === "branch"
+    ? (req.query.kind as WarehouseKind)
+    : undefined
   const q = String(req.query.q || "").trim().slice(0, 60)
-  res.json({ configured: true, warehouses: await searchWarehouses(cityRef, q) })
+  res.json({ configured: true, warehouses: searchWarehouses(cityRef, q, kind) })
 }

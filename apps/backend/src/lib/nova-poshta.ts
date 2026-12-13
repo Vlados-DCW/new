@@ -153,7 +153,7 @@ export async function createTtn(input: TtnInput): Promise<TtnResult> {
   const senderWarehouse = process.env.NP_SENDER_WAREHOUSE_REF
   if (!senderCity || !senderWarehouse) {
     throw new NovaPoshtaError(
-      "NP_SENDER_CITY_REF and NP_SENDER_WAREHOUSE_REF must be set"
+      "Не вказано місто і відділення відправника (NP_SENDER_CITY_REF, NP_SENDER_WAREHOUSE_REF)"
     )
   }
   const sender = await getSender()

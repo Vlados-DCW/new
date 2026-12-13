@@ -777,7 +777,24 @@
   var coCitySuggest = document.getElementById("coCitySuggest");
   var coWarehouse = document.getElementById("coWarehouse");
   var coWarehouseSuggest = document.getElementById("coWarehouseSuggest");
-  var np = { configured: null, cityRef: null, cityName: "", warehouseRef: null, warehouseName: "" };
+  var np = { configured: null, cityRef: null, cityName: "", warehouseRef: null, warehouseName: "", kind: "branch" };
+  var coKind = document.getElementById("coKind");
+  var coWarehouseLabel = document.getElementById("coWarehouseLabel");
+  var KIND_TEXT = {
+    branch: { label: "Відділення", placeholder: "Номер відділення або вулиця" },
+    postomat: { label: "Поштомат", placeholder: "Номер поштомату, напр. 48446, або вулиця" }
+  };
+  coKind.addEventListener("click", function(ev){
+    var b = ev.target.closest("button[data-kind]");
+    if (!b) return;
+    np.kind = b.getAttribute("data-kind");
+    coKind.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); });
+    coWarehouseLabel.textContent = KIND_TEXT[np.kind].label;
+    coWarehouse.placeholder = KIND_TEXT[np.kind].placeholder;
+    np.warehouseRef = null;
+    coWarehouse.value = "";
+    if (np.cityRef) { coWarehouse.focus(); searchWarehouse(""); }
+  });
 
   function renderSummary(){
     coLines.innerHTML = cartItemsList().map(function(it){
@@ -829,7 +846,7 @@
       np.configured = !!r.configured;
       if (coCity.value.trim() !== q) return;
       showSuggest(coCitySuggest, r.cities || [], function(c){
-        return escHtml(c.name) + '<small>' + escHtml(c.area) + ' обл.</small>';
+        return escHtml(c.name) + '<small>' + escHtml([c.type, c.area ? c.area + " обл." : ""].filter(Boolean).join(", ")) + '</small>';
       }, function(c){
         np.cityRef = c.ref; np.cityName = c.name;
         coCity.value = c.name;
@@ -842,8 +859,16 @@
   }, 250);
   var searchWarehouse = debounce(function(q){
     if (!np.configured || !np.cityRef) { coWarehouseSuggest.hidden = true; return; }
-    api("/store/stickerlab/np/warehouses?city_ref=" + encodeURIComponent(np.cityRef) + "&q=" + encodeURIComponent(q)).then(function(r){
-      showSuggest(coWarehouseSuggest, r.warehouses || [], function(w){ return escHtml(w.name); }, function(w){
+    var kind = np.kind;
+    api("/store/stickerlab/np/warehouses?city_ref=" + encodeURIComponent(np.cityRef) + "&kind=" + kind + "&q=" + encodeURIComponent(q)).then(function(r){
+      if (kind !== np.kind || coWarehouse.value.trim() !== q) return;
+      var list = r.warehouses || [];
+      if (!list.length && q) list = [{ empty: true }];
+      showSuggest(coWarehouseSuggest, list, function(w){
+        if (w.empty) return '<small>Нічого не знайдено' + (kind === "postomat" ? " — перевірте номер поштомату" : "") + '</small>';
+        return escHtml(w.name);
+      }, function(w){
+        if (w.empty) return;
         np.warehouseRef = w.ref; np.warehouseName = w.name;
         coWarehouse.value = w.name;
         markValid(coWarehouse);
@@ -916,7 +941,7 @@
       metadata: {
         viber: d.viber, payment_method: d.payment, comment: d.comment || null,
         np_city_ref: np.cityRef, np_city_name: d.city,
-        np_warehouse_ref: np.warehouseRef, np_warehouse_name: d.warehouse
+        np_warehouse_ref: np.warehouseRef, np_warehouse_name: d.warehouse, np_warehouse_kind: np.kind
       }
     }}).then(function(){
       return api("/store/shipping-options?cart_id=" + cartId);

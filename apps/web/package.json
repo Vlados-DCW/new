@@ -1,0 +1,10 @@
+{
+  "name": "@dtc/web",
+  "private": true,
+  "version": "0.0.1",
+  "description": "StickerLab storefront (static HTML + JS, talks to the Medusa store API)",
+  "scripts": {
+    "dev": "node server.mjs 8000",
+    "start": "node server.mjs 8000"
+  }
+}
